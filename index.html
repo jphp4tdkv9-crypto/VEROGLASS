@@ -168,7 +168,6 @@
   }
   .glass-stage{
     width:96px;height:118px;flex:0 0 auto;display:flex;align-items:flex-end;justify-content:center;
-    filter:drop-shadow(0 6px 14px rgba(0,0,0,0.5));
   }
   .glass-stage svg{width:100%;height:100%;overflow:visible;}
   .vh-txt{min-width:0;flex:1;}
@@ -213,6 +212,39 @@
   .start-opts{display:inline-flex;gap:5px;margin-left:4px;}
   .start-opts b{font-size:11px;border:1px solid var(--line);border-radius:7px;padding:3px 7px;cursor:pointer;font-weight:600;color:var(--muted);}
   .start-opts b[aria-pressed=true]{border-color:var(--brass);color:var(--brass-soft);}
+
+  /* barra de temperatura */
+  .temp-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border-bottom:1px solid var(--line);}
+  .temp-bar .tl{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:5px;font-weight:600;}
+  .temp-bar .tv{font-size:22px;font-weight:600;letter-spacing:-0.2px;color:var(--cool);}
+  .temp-bar.warm .tv{color:var(--brass-soft);}
+  .temp-note{font-size:11.5px;color:var(--muted);line-height:1.4;max-width:55%;text-align:right;}
+
+  /* modos de serviço */
+  .modes-wrap{padding:16px 16px 2px;}
+  .modes-label{font-size:11px;text-transform:uppercase;letter-spacing:1.1px;color:var(--brass);font-weight:600;margin-bottom:12px;display:flex;align-items:baseline;gap:8px;}
+  .modes-label span{color:var(--muted-2);letter-spacing:0.3px;text-transform:none;font-weight:500;}
+  .modes-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .mode-card{position:relative;background:var(--cellar-2);border:1px solid var(--line);border-radius:13px;padding:13px 12px 12px;text-align:left;cursor:pointer;font:inherit;color:var(--parch);display:flex;flex-direction:column;gap:7px;min-height:104px;transition:border-color .15s ease,background .15s ease,transform .12s ease;}
+  .mode-card:active{transform:scale(.98);}
+  .mode-card[aria-pressed=true]{border-color:var(--brass);background:rgba(201,162,75,0.10);box-shadow:inset 0 0 0 1px var(--brass);}
+  .mode-ic{width:30px;height:30px;color:var(--brass-soft);}
+  .mode-card[aria-pressed=true] .mode-ic{color:var(--brass);}
+  .mode-name{font-size:13.5px;font-weight:600;line-height:1.15;}
+  .mode-kit{font-size:11px;color:var(--muted);line-height:1.3;}
+  .mode-time{font-size:12.5px;font-weight:600;color:var(--brass-soft);margin-top:auto;}
+  .mode-rec{position:absolute;top:9px;right:9px;font-size:8px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:var(--cellar);background:var(--brass);border-radius:5px;padding:3px 6px;}
+
+  /* detalhe do modo escolhido */
+  .mode-detail{padding:16px;border-top:1px solid var(--line);margin-top:14px;}
+  .md-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .md-title{font-size:16px;font-weight:600;}
+  .md-kit{font-size:12.5px;color:var(--brass-soft);font-weight:500;}
+  .md-how{font-size:13.5px;color:var(--muted);line-height:1.5;margin-top:8px;}
+  .md-time-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;flex-wrap:wrap;}
+  .md-time{display:flex;flex-direction:column;gap:3px;}
+  .md-time .tl{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:600;}
+  .md-time .num{font-size:20px;font-weight:600;}
 
   .notes{padding:4px 0 0;}
   .note-block{padding:16px;border-top:1px solid var(--line);}
@@ -450,45 +482,52 @@
       <img class="label-shot" id="labelShot" alt="rótulo do vinho" hidden>
     </div>
 
-    <div class="tiles">
-      <div class="tile" >
-        <div class="tl">Decantar?</div>
-        <div class="badge" id="vDecant"><span class="pip"></span><span></span></div>
-      </div>
-      <div class="tile temp" id="tileTemp">
-        <div class="tl">Temperatura</div>
+    <div class="temp-bar" id="tempBar">
+      <div>
+        <div class="tl">Temperatura de serviço</div>
         <div class="tv num" id="vTemp">—</div>
       </div>
-      <div class="tile">
-        <div class="tl">Decanter</div>
-        <div class="tv" id="vDecanter" style="font-size:16px;line-height:1.3">—</div>
+      <div class="temp-note" id="vTempNote"></div>
+    </div>
+
+    <div class="modes-wrap">
+      <div class="modes-label">Modos de serviço<span>escolhe um</span></div>
+      <div class="modes-grid" id="modesGrid"></div>
+    </div>
+
+    <div class="mode-detail" id="modeDetail">
+      <div class="md-head">
+        <div class="md-title" id="mdTitle">—</div>
+        <div class="md-kit" id="mdKit"></div>
       </div>
-      <div class="tile timer">
-        <div class="tl">Tempo</div>
-        <div class="tv num" id="vTime">—</div>
+      <div class="md-how" id="mdHow"></div>
+      <div class="md-time-row">
+        <div class="md-time">
+          <span class="tl">Tempo</span>
+          <span class="num" id="vTime">—</span>
+        </div>
         <button class="timer-btn" id="timerBtn">▶ Iniciar
           <span class="start-opts" id="startOpts"></span>
         </button>
-        <div class="timer-live" id="timerLive">
-          <svg class="ring" id="ring" viewBox="0 0 80 80">
-            <circle class="track" cx="40" cy="40" r="34"></circle>
-            <circle class="prog" cx="40" cy="40" r="34" stroke-dasharray="213.6" stroke-dashoffset="0"></circle>
-          </svg>
-          <div class="tmr-read">
-            <div class="cd num" id="cd">00:00</div>
-            <div class="st" id="tmrSt">a decantar</div>
-            <div class="tmr-ctrls">
-              <button id="tmrPause">Pausa</button>
-              <button id="tmrReset">Repor</button>
-            </div>
+      </div>
+      <div class="timer-live" id="timerLive">
+        <svg class="ring" id="ring" viewBox="0 0 80 80">
+          <circle class="track" cx="40" cy="40" r="34"></circle>
+          <circle class="prog" cx="40" cy="40" r="34" stroke-dasharray="213.6" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="tmr-read">
+          <div class="cd num" id="cd">00:00</div>
+          <div class="st" id="tmrSt">a decantar</div>
+          <div class="tmr-ctrls">
+            <button id="tmrPause">Pausa</button>
+            <button id="tmrReset">Repor</button>
           </div>
         </div>
       </div>
     </div>
 
     <div class="notes">
-      <div class="note-block"><div class="nl">Porquê</div><div class="nt" id="vWhy"></div></div>
-      <div class="note-block"><div class="nl">Plano de serviço</div><div class="nt" id="vPlan"></div></div>
+      <div class="note-block"><div class="nl">Porquê este copo</div><div class="nt" id="vWhy"></div></div>
       <div class="note-block"><div class="nl">Alternativa de copo</div><div class="nt muted" id="vAlt"></div></div>
     </div>
     <div class="resume" id="vResume"></div>
@@ -545,12 +584,12 @@ const YEAR = 2026;
 
 /* ---------- equipamento ---------- */
 const GLASS_PROFILE = {
-  riedel_sommeliers_bordeaux_grand_cru:{rimY:8, rimW:42, bowlW:70, bowlMaxY:58, neckY:96, neckW:15, stemY:142, stemW:5,   footY:160, footW:54},
-  grassl_vigneron_1855:               {rimY:12,rimW:40, bowlW:78, bowlMaxY:64, neckY:100,neckW:17, stemY:142, stemW:5,   footY:160, footW:56},
+  riedel_sommeliers_bordeaux_grand_cru:{rimY:6, rimW:40, bowlW:66, bowlMaxY:54, neckY:98, neckW:14, stemY:144, stemW:5,   footY:161, footW:52},
+  grassl_vigneron_1855:               {rimY:12,rimW:40, bowlW:84, bowlMaxY:66, neckY:100,neckW:17, stemY:142, stemW:5,   footY:160, footW:56},
   riedel_001_wine_friendly_magnum:    {rimY:12,rimW:46, bowlW:74, bowlMaxY:62, neckY:98, neckW:17, stemY:140, stemW:5.5, footY:159, footW:54},
   zalto_universal:                    {rimY:8, rimW:34, bowlW:58, bowlMaxY:54, neckY:96, neckW:13, stemY:144, stemW:4,   footY:160, footW:48},
   gabriel_glas_standart:              {rimY:16,rimW:46, bowlW:66, bowlMaxY:60, neckY:92, neckW:17, stemY:134, stemW:5.5, footY:154, footW:50},
-  riedel_vinum_shiraz:                {rimY:14,rimW:44, bowlW:70, bowlMaxY:58, neckY:94, neckW:17, stemY:138, stemW:5,   footY:158, footW:52}
+  riedel_vinum_shiraz:                {rimY:14,rimW:44, bowlW:73, bowlMaxY:58, neckY:94, neckW:17, stemY:138, stemW:5,   footY:158, footW:52}
 };
 const NAME_TO_ID = {
   "Grassl Vigneron 1855":"grassl_vigneron_1855",
@@ -602,8 +641,9 @@ function renderGlass(targetEl, glassId, colour, big){
        <defs><linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1">
          <stop offset="0" stop-color="${fill[0]}"/><stop offset="1" stop-color="${fill[1]}"/>
        </linearGradient></defs>
+       ${big?`<ellipse cx="60" cy="${p.footY+3}" rx="${p.footW/2+6}" ry="5" fill="#000" opacity="0.32"/>`:''}
        <path d="${winePath(p)}" fill="url(#${uid})" opacity="0.92"/>
-       <path d="${glassPath(p)}" fill="none" stroke="${big?'#C9A24B':'#C9A24B'}" stroke-width="${sw}"/>
+       <path d="${glassPath(p)}" fill="none" stroke="#C9A24B" stroke-width="${sw}"/>
        ${big?`<ellipse cx="60" cy="${p.bowlMaxY+5}" rx="${(p.bowlW/2)*0.9}" ry="4.5" fill="#fff" opacity="0.10"/>`:''}
      </svg>`;
 }
@@ -862,20 +902,22 @@ function buildVerdict(){
   };
   w.age = w.vintage? (YEAR - w.vintage) : null;
 
-  // correspondência com vinho afinado (seed)
-  const nm = w.name.toLowerCase();
-  const match = w.name.length>6 ? SEEDS.find(s=>{
-    const sn=s.name.toLowerCase();
-    return sn.includes(nm) || nm.includes(sn.split('(')[0].trim());
-  }) : null;
-  if(match) return {res:buildFromSeed(match), wineMeta:match, tuned:true, w};
+  // correspondência exacta com vinho afinado (seed): só se o nome bate de forma forte
+  const nm = w.name.toLowerCase().trim();
+  if(nm.length>=10){
+    const match = SEEDS.find(s=>{ const sn=s.name.toLowerCase().split('(')[0].trim(); return sn===nm || (sn.length>=12 && nm.includes(sn)) || (nm.length>=12 && sn.includes(nm)); });
+    if(match) return {res:buildFromSeed(match), wineMeta:match, tuned:true, w};
+  }
 
   const glass=pickGlass(w), temp=pickTemp(w), dec=pickDecant(w);
   const plan = makePlan(w, glass, temp, dec);
   const alt = makeAlt(w, glass, dec);
-  const resume = `<b>${glass.glass.name}</b> · ${dec.state==='no'?'sem decantação':'decantar '+(dec.decanter!=='—'?dec.decanter+' ':'')+ (dec.time)} · ${temp.t}`;
+  const md = computeModes(w);
+  const recM = md.modes.find(m=>m.recommended) || md.modes[0];
+  const resume = `<b>${glass.glass.name}</b> · ${recM? recM.label.toLowerCase()+' ('+recM.time+')' : (dec.state==='no'?'sem decantação':dec.time)} · ${temp.t}`;
   return {res:{
-    glass, temp, decant:dec, time:dec.time, why:dec.why, plan, alt, resume,
+    glass, temp, decant:dec, time:dec.time, why:glassWhy(glass.glass.name), plan, alt, resume,
+    modes:md.modes, recMode:md.recommended,
     wineLabel: w.name? (w.name + (w.region?` · ${w.region}`:'')) : (w.region||'')
   }, w, tuned:false};
 }
@@ -901,33 +943,121 @@ function makeAlt(w, glass, dec){
   return txt;
 }
 
+function glassWhy(g){
+  if(g.includes('Grassl')) return 'Copo grande e profundo: dá amplitude à fruta, à barrica e à estrutura de um tinto potente.';
+  if(g.includes('Bordeaux')) return 'Taça alta de perfil Bordeaux: canaliza o tanino firme e dá altura aos aromas de Cabernet.';
+  if(g.includes('Shiraz')) return 'Taça focada para tintos especiados/ibéricos: realça fruta negra, especiaria e tanino médio-alto.';
+  if(g.includes('Zalto')) return 'Copo fino e preciso: privilegia frescura, detalhe e elegância em brancos, rosés e tintos leves a médios.';
+  if(g.includes('Gabriel')) return 'Copo universal e prático: versátil para serviço diário e provas variadas.';
+  if(g.includes('001')) return 'Copo universal grande: espaço e versatilidade para tintos encorpados em contexto informal.';
+  return 'Escolhido pelo perfil do vinho.';
+}
+function iconSVG(type){
+  const o='<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mode-ic">';
+  if(type==='decanter') return o+'<path d="M16.5 6h7M18 6v5.5M22 6v5.5"/><path d="M18 11.5C12.5 15 9.5 18 9.5 25a10.5 10.5 0 0 0 21 0c0-7-3-10-8.5-13.5"/><path d="M12 26c4 1.8 12 1.8 16 0" opacity="0.5"/></svg>';
+  if(type==='coravin') return o+'<path d="M17 12V6.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1V12c1.6 1 2.6 2.6 2.6 5.2V32a2.2 2.2 0 0 1-2.2 2.2h-6.8A2.2 2.2 0 0 1 14.4 32V17.2c0-2.6 1-4.2 2.6-5.2Z"/><rect x="16.3" y="2.4" width="7.4" height="4" rx="1.2"/></svg>';
+  return o+'<path d="M13.5 6h13c0 7.5-2.8 11.5-6.5 11.5S13.5 13.5 13.5 6Z"/><path d="M20 17.5V30M14.5 30h11"/></svg>';
+}
+function computeModes(w){
+  const S=w.styles, age=w.age, reg=(w.region||'').toLowerCase();
+  const red = w.colour==='red' || w.colour==='fortified';
+  const white = w.colour==='white';
+  const structured = has(S,'structured','tannic','oaky','powerful');
+  const old = age!=null && age>=13;
+  const young = age==null || age<=6;
+  const modes=[]; let rec;
+  if(red){
+    const dd = pickDecant(Object.assign({}, w, {open:'full_bottle'}));
+    const dTime = (dd.time && /\d/.test(dd.time)) ? dd.time : '30–60 min';
+    const dKit = (dd.decanter && dd.decanter!=='—') ? dd.decanter : 'Decanter';
+    modes.push({id:'decant', icon:'decanter', label:'Decantar', kit:dKit, time:dTime,
+      note: old ? 'Garrafa inteira para o decanter; pouca oxigenação, sobretudo para separar o depósito. Depois servir no copo.'
+                : 'Verter a garrafa para o decanter, deixar abrir o tempo indicado e só depois servir no copo.'});
+    modes.push({id:'coravin_aer', icon:'coravin', label:'Coravin + aerador', kit:'Coravin + aerador na ponta',
+      time: young ? '5–15 min no copo' : '5–10 min no copo',
+      note:'Não se abre a garrafa: extrai-se com o Coravin e o aerador faz a mini-oxigenação. Servir pouco e dar uns minutos no copo.'});
+    modes.push({id:'coravin', icon:'coravin', label:'Coravin', kit:'Coravin (sem aerador)', time:'10–20 min no copo',
+      note:'Extrair com o Coravin sem aerador. Sem oxigenação na ponta, dar mais tempo no copo.'});
+    modes.push({id:'pour', icon:'glass', label:'Abrir e servir', kit:'Só o copo',
+      time:(structured&&young) ? 'abrir 30–45 min antes' : 'abrir 15–20 min antes',
+      note:(structured&&young) ? 'Funciona sem decanter, mas para um tinto jovem e estruturado a decantação dá melhor resultado.'
+                               : 'Abrir a garrafa, deixar respirar um pouco e servir diretamente no copo.'});
+    rec = (dd.state==='yes') ? 'decant' : (structured ? 'decant' : 'pour');
+    if(old && !has(S,'sediment_risk')) rec='pour';
+  } else {
+    const serious = white && has(S,'oaky','aged','reductive');
+    modes.push({id:'pour', icon:'glass', label:'Servir no copo', kit:'Só o copo',
+      time: w.colour==='sparkling' ? 'servir já' : 'abrir 10–15 min antes',
+      note:'Servir bem fresco, diretamente no copo, sem decantação.'});
+    if(serious) modes.push({id:'decant_short', icon:'decanter', label:'Decantação curta', kit:'Zalto Axium', time:'10–30 min',
+      note:'Para brancos com madeira, evolução ou redução: uma passagem curta pelo Axium abre textura e aromas.'});
+    modes.push({id:'coravin_aer', icon:'coravin', label:'Coravin + aerador', kit:'Coravin + aerador', time:'5–10 min no copo',
+      note:'Para preservar a garrafa. Se o vinho for muito delicado, usar sem aerador.'});
+    modes.push({id:'coravin', icon:'coravin', label:'Coravin', kit:'Coravin (sem aerador)', time:'5–10 min no copo',
+      note:'Preserva a garrafa sem choque de oxigénio; ideal para brancos mais delicados.'});
+    rec='pour';
+  }
+  modes.forEach(m=>m.recommended=(m.id===rec));
+  return {modes, recommended:rec};
+}
+function seedToWine(s){
+  return {name:s.name, producer:s.producer||'', vintage:s.vintage||null, region:s.region||'',
+    colour:s.colour, format:s.format||'750', open:s.open||'full_bottle',
+    grapes:[...(s.grapes||[])], styles:new Set(s.style||[]), age: s.vintage ? (YEAR - s.vintage) : null};
+}
+
 function buildFromSeed(s){
   const v=s.v;
   const gid = NAME_TO_ID[v.glass] || "riedel_vinum_shiraz";
   let state = v.decant==='no'||/não/i.test(v.decant) ? 'no' : (/só|provar|curt/i.test(v.decant)? 'short':'yes');
-  const plan = (()=>{
-    let p=[`Servir a ${v.temp}`];
-    if(state==='yes') p.push(`decantar ${v.time} em ${v.decanter}`);
-    else if(v.decanter && v.decanter!=='—') p.push(`${v.decanter}, ${v.time}`);
-    else p.push(v.time);
-    p.push(`encher o ${v.glass} até à zona mais larga`);
-    p.push(`provar ao fim de 20–30 min e ajustar`);
-    return p.join(' · ')+'.';
-  })();
+  const w=seedToWine(s);
+  const md=computeModes(w);
+  let recId;
+  if((s.open||'').indexOf('coravin')===0){ recId = s.open==='coravin_with_aerator'?'coravin_aer':'coravin'; }
+  else if(state==='no'){ recId='pour'; }
+  else { recId='decant'; }
+  if(!md.modes.some(m=>m.id===recId)) recId = md.modes[0].id;
+  const dc=md.modes.find(m=>m.id==='decant');
+  if(dc && v.decanter && v.decanter!=='—'){ dc.kit=v.decanter; if(v.time) dc.time=v.time; }
+  if(v.coravin){ const ca=md.modes.find(m=>m.id==='coravin_aer'); if(ca) ca.note=v.coravin+'.'; }
+  md.modes.forEach(m=>m.recommended=(m.id===recId));
   return {
     glass:{glass:{name:v.glass,id:gid}, fallback:{name:"",id:""}},
-    temp:{t:v.temp, warm:(s.colour==='red'||s.colour==='fortified')},
+    temp:{t:v.temp, warm:(s.colour==='red'||s.colour==='fortified'), note:'Afinado por ti.'},
     decant:{decant: state==='no'?'Não':(state==='short'? (v.decant.charAt(0).toUpperCase()+v.decant.slice(1)) :'Sim'), state, decanter:v.decanter, time:v.time, why:''},
     time:v.time,
-    why: `Recomendação afinada por ti para este vinho.${v.coravin? ' '+v.coravin+'.':''}`,
-    plan, alt: "—",
-    resume: `<b>${v.glass}</b> · ${state==='no'?'sem decantação':'decantar '+(v.decanter!=='—'?v.decanter+' ':'')+v.time} · ${v.temp}`,
+    why: glassWhy(v.glass),
+    plan:'', alt: "—",
+    modes: md.modes, recMode: recId,
+    resume: `<b>${v.glass}</b> · ${state==='no'?'sem decantação':(v.decanter!=='—'?v.decanter+' ':'')+v.time} · ${v.temp}`,
     wineLabel: s.name + (s.region?` · ${s.region}`:'')
   };
 }
 
 /* ---------- render verdict ---------- */
-const stateColour={yes:'var(--garnet-soft)', short:'var(--brass)', no:'var(--muted)'};
+let currentModes=[];
+function renderModes(modes, recId){
+  currentModes = modes || [];
+  const grid=document.getElementById('modesGrid'); grid.innerHTML='';
+  currentModes.forEach(m=>{
+    const b=document.createElement('button'); b.type='button'; b.className='mode-card'; b.dataset.id=m.id; b.setAttribute('aria-pressed','false');
+    b.innerHTML=(m.recommended?'<span class="mode-rec">Recomendado</span>':'')+iconSVG(m.icon)
+      +`<div class="mode-name">${m.label}</div><div class="mode-kit">${m.kit}</div><div class="mode-time">${m.time}</div>`;
+    b.addEventListener('click',()=>selectMode(m.id));
+    grid.appendChild(b);
+  });
+  selectMode(recId || (currentModes[0]&&currentModes[0].id));
+}
+function selectMode(id){
+  const m=currentModes.find(x=>x.id===id) || currentModes[0];
+  if(!m) return;
+  document.querySelectorAll('#modesGrid .mode-card').forEach(c=>c.setAttribute('aria-pressed', c.dataset.id===m.id?'true':'false'));
+  document.getElementById('mdTitle').textContent=m.label;
+  document.getElementById('mdKit').textContent=m.kit;
+  document.getElementById('mdHow').textContent=m.note||'';
+  document.getElementById('vTime').textContent=m.time||'—';
+  setupTimer(m.time);
+}
 function showVerdict(res, wineMeta){
   renderGlass(document.getElementById('glassStage'), res.glass.glass.id, sel.colour, true);
   document.getElementById('vGlass').textContent=res.glass.glass.name;
@@ -938,22 +1068,16 @@ function showVerdict(res, wineMeta){
   if(shot){ ls.src=shot; ls.hidden=false; vh.classList.add('has-shot'); }
   else{ ls.removeAttribute('src'); ls.hidden=true; vh.classList.remove('has-shot'); }
 
-  const d=document.getElementById('vDecant');
-  d.querySelector('.pip').style.background=stateColour[res.decant.state];
-  d.querySelector('span:last-child').textContent=res.decant.decant;
-
-  document.getElementById('vDecanter').textContent=res.decant.decanter;
-  const tt=document.getElementById('tileTemp');
   document.getElementById('vTemp').textContent=res.temp.t;
-  tt.classList.toggle('warm', !!res.temp.warm);
+  document.getElementById('vTempNote').textContent=res.temp.note||'';
+  document.getElementById('tempBar').classList.toggle('warm', !!res.temp.warm);
 
-  document.getElementById('vTime').textContent=res.time||'—';
+  renderModes(res.modes||[], res.recMode);
+
   document.getElementById('vWhy').textContent=res.why;
-  document.getElementById('vPlan').textContent=res.plan;
   document.getElementById('vAlt').textContent=res.alt;
   document.getElementById('vResume').innerHTML=res.resume;
 
-  setupTimer(res.time);
   document.getElementById('verdict').classList.add('show');
   document.getElementById('verdict').dataset.colour=sel.colour;
   saveRecent(res);
